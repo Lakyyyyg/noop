@@ -1,0 +1,47 @@
+# Fork-only: on-demand unsigned iOS build, published as a rolling prerelease.
+name: iOS build (fork)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [simple-ui]
+    paths: ['StrandiOS/**', 'StrandiOSShared/**', 'project.yml', '.github/workflows/ios-only-build.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-only-build
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build NOOPiOS (unsigned, Release)
+        run: >-
+          xcodebuild -scheme NOOPiOS -configuration Release -destination 'generic/platform=iOS'
+          -derivedDataPath build/dd
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          build
+      - name: Package sideload .ipa
+        run: |
+          APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -1)
+          test -n "$APP" || { echo ".app not found"; exit 1; }
+          rm -rf "$APP/Watch"
+          test -d "$APP/PlugIns/NOOPWidgets.appex" || { echo "widgets missing"; exit 1; }
+          Tools/prepare-ios-sideload-app.sh "$APP"
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qr NOOP-simple.ipa Payload
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete simple-ui-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create simple-ui-latest NOOP-simple.ipa --repo "$GITHUB_REPOSITORY" --prerelease --title "Simple UI build" --notes "Unsigned iOS build" --target "$GITHUB_SHA"
