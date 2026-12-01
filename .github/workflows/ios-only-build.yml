@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [simple-ui]
-    paths: ['StrandiOS/**', 'StrandiOSShared/**', 'project.yml', '.github/workflows/ios-only-build.yml']
+    paths: ['Strand/**', 'StrandiOS/**', 'StrandiOSShared/**', 'project.yml', '.github/workflows/ios-only-build.yml']
 
 permissions:
   contents: write
