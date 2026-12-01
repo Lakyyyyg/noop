@@ -884,8 +884,26 @@ private struct LiveHeartReadout: View {
 
     /// The focal vessel / numeral colour: the live HR-zone hue when streaming, the Effort world otherwise.
     private var hrTint: Color {
-        guard displayHR != nil else { return StrandPalette.textTertiary }
-        return liveZone >= 1 ? StrandPalette.hrZoneColor(liveZone) : StrandPalette.effortColor
+        guard let bpm = displayHR else { return StrandPalette.textTertiary }
+        return Self.rangeColor(bpm)
+    }
+
+    /// Plain-language range for the live numeral: green in a typical resting band, amber a little
+    /// outside it, red when clearly high or low. Presentation only; it is not a medical judgement.
+    private static func rangeColor(_ bpm: Int) -> Color {
+        switch bpm {
+        case 50...100: return StrandPalette.recovery100
+        case 40..<50, 101...120: return StrandPalette.recovery055
+        default: return StrandPalette.recovery000
+        }
+    }
+
+    private static func rangeLabel(_ bpm: Int) -> String {
+        switch bpm {
+        case 50...100: return String(localized: "NELLA NORMA")
+        case ..<50: return String(localized: "BASSO")
+        default: return String(localized: "ALTO")
+        }
     }
 
     /// The vessel fill: HR as a fraction of the profile's max HR (nil = empty, no data yet).
@@ -922,8 +940,8 @@ private struct LiveHeartReadout: View {
                     Text("bpm")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
-                    if liveZone >= 1 {
-                        Text("ZONE \(liveZone)")
+                    if let bpm = displayHR {
+                        Text(Self.rangeLabel(bpm))
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(tint)

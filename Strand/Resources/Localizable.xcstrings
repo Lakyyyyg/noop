@@ -47904,7 +47904,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica"
+            "value": "Energia"
           }
         },
         "pt-PT": {
@@ -78247,7 +78247,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "FREQUENZA CARDIACA"
+            "value": "BATTITO"
           }
         },
         "pt-PT": {
@@ -156920,7 +156920,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carico"
+            "value": "Sforzo"
           }
         },
         "pt-PT": {
