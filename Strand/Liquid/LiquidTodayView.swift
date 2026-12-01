@@ -397,6 +397,7 @@ struct LiquidTodayView: View {
                     // Self-gates on the toggle AND on the detector finding an unsaved, un-dismissed window,
                     // so it renders nothing by default.
                     AutoWorkoutCard()
+                    toolsSection
                     dataSourcesSection
                     Color.clear.frame(height: 90) // floating tab-bar clearance
                 }
@@ -1101,6 +1102,33 @@ struct LiquidTodayView: View {
             // leaving Today.
             cardAction(title: card.title, sub: card.subtitle, value: "",
                        tint: StrandPalette.accent, frac: 0.5) { showCoachLauncher = true }
+        }
+    }
+
+    /// Short, plain-language shortcuts to the few tools this build keeps one tap from Today. They push
+    /// closure destinations (not `TabRoute` values), so a Today re-tap leaves them open until popped.
+    @ViewBuilder private var toolsSection: some View {
+        VStack(spacing: 10) {
+            NavigationLink { StressView() } label: {
+                cardLinkBody(title: "Stress", sub: "Come sta il corpo durante la giornata",
+                             value: "", tint: StrandPalette.metricPurple, frac: nil)
+            }
+            .buttonStyle(LiquidPressStyle())
+            NavigationLink { SmartAlarmView() } label: {
+                cardLinkBody(title: "Sveglia intelligente", sub: "Ti sveglia nel momento giusto",
+                             value: "", tint: StrandPalette.metricAmber, frac: nil)
+            }
+            .buttonStyle(LiquidPressStyle())
+            NavigationLink { BreathingView() } label: {
+                cardLinkBody(title: "Respirazione", sub: "Esercizi guidati per calmarti",
+                             value: "", tint: StrandPalette.metricCyan, frac: nil)
+            }
+            .buttonStyle(LiquidPressStyle())
+            NavigationLink { WeeklyDigestView() } label: {
+                cardLinkBody(title: "Riepilogo settimanale", sub: "Sonno, battito e allenamenti della settimana",
+                             value: "", tint: StrandPalette.accent, frac: nil)
+            }
+            .buttonStyle(LiquidPressStyle())
         }
     }
 
