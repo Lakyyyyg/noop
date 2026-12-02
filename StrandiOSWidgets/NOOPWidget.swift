@@ -82,9 +82,9 @@ struct NOOPWidgetView: View {
 
     private var inlineText: String {
         var parts: [String] = []
-        if let r = snap.recovery { parts.append("Charge \(r)%") }
+        if let r = snap.recovery { parts.append("Energia \(r)%") }
         if let b = snap.bpm { parts.append("\(b) bpm") }
-        return parts.isEmpty ? "NOOP" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "Health" : parts.joined(separator: " · ")
     }
 
     // MARK: - Lock Screen accessories
@@ -113,11 +113,11 @@ struct NOOPWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             HStack(alignment: .top, spacing: 0) {
-                accessoryScore("Charge", symbol: "figure.mind.and.body",
+                accessoryScore("Energia", symbol: "figure.mind.and.body",
                                text: snap.recovery.map { "\($0)%" }, tint: chargeColor)
-                accessoryScore("Effort", symbol: "figure.strengthtraining.traditional",
+                accessoryScore("Sforzo", symbol: "figure.strengthtraining.traditional",
                                text: effortText, tint: effortColor)
-                accessoryScore("Rest", symbol: "moon.fill",
+                accessoryScore("Riposo", symbol: "moon.fill",
                                text: snap.rest.map { "\($0)%" }, tint: restColor)
             }
         }
@@ -212,13 +212,13 @@ struct NOOPWidgetView: View {
                 statCell("HRV", value: snap.hrv.map { "\($0)" }, unit: "ms",
                          name: "Heart rate variability",
                          spoken: snap.hrv.map { "\($0) milliseconds" })
-                statCell("Rest HR", value: snap.restingHr.map { "\($0)" }, unit: "bpm",
+                statCell("FC RIPOSO", value: snap.restingHr.map { "\($0)" }, unit: "bpm",
                          name: "Resting heart rate",
                          spoken: snap.restingHr.map { "\($0) beats per minute" })
-                statCell("HR", value: snap.bpm.map { "\($0)" }, unit: "bpm",
+                statCell("BATTITO", value: snap.bpm.map { "\($0)" }, unit: "bpm",
                          name: "Heart rate",
                          spoken: snap.bpm.map { "\($0) beats per minute" })
-                statCell("Battery", value: snap.batteryPct.map { "\($0)%" },
+                statCell("BATTERIA", value: snap.batteryPct.map { "\($0)%" },
                          name: "Strap battery",
                          spoken: snap.batteryPct.map { "\($0) percent" })
             }
@@ -231,14 +231,21 @@ struct NOOPWidgetView: View {
 
     private var headerRow: some View {
         HStack {
-            Text("NOOP")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(StrandPalette.textSecondary)
-            Spacer()
             Circle()
                 .fill(snap.bonded ? StrandPalette.statusPositive : StrandPalette.statusCritical)
                 .frame(width: 8, height: 8)
-                .accessibilityLabel(snap.bonded ? Text("Connected") : Text("Disconnected"))
+                .accessibilityLabel(snap.bonded ? Text("Connesso") : Text("Non connesso"))
+            Spacer()
+            Text("HEALTH")
+                .font(.system(size: 13, weight: .semibold))
+                .tracking(3)
+                .foregroundStyle(.white)
+            Spacer()
+            if let b = snap.batteryPct {
+                Text("\(b)%")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+            }
         }
     }
 
@@ -249,7 +256,7 @@ struct NOOPWidgetView: View {
             WidgetScoreRing(
                 text: snap.recovery.map(String.init),
                 fraction: snap.recovery.map { Double($0) / 100 },
-                label: "Charge",
+                label: "ENERGIA",
                 color: chargeColor,
                 diameter: diameter,
                 lineWidth: lineWidth,
@@ -260,7 +267,7 @@ struct NOOPWidgetView: View {
                 text: effortText,
                 // Fill is always the stored 0–100 axis so WHOOP 0–21 and native 0–100 agree on arc length.
                 fraction: snap.effort.map { Double($0) / 100 },
-                label: "Effort",
+                label: "SFORZO",
                 color: effortColor,
                 diameter: diameter,
                 lineWidth: lineWidth,
@@ -270,7 +277,7 @@ struct NOOPWidgetView: View {
             WidgetScoreRing(
                 text: snap.rest.map(String.init),
                 fraction: snap.rest.map { Double($0) / 100 },
-                label: "Rest",
+                label: "RIPOSO",
                 color: restColor,
                 diameter: diameter,
                 lineWidth: lineWidth,
@@ -404,8 +411,9 @@ private struct WidgetScoreRing: View {
             }
             .frame(width: diameter, height: diameter)
             Text(label)
-                .font(labelFont)
-                .foregroundStyle(StrandPalette.textTertiary)
+                .font(labelFont.weight(.semibold))
+                .tracking(1.5)
+                .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -430,8 +438,8 @@ struct NOOPWidget: Widget {
                     .background(StrandPalette.surfaceBase)
             }
         }
-        .configurationDisplayName("NOOP")
-        .description("Charge, Effort and Rest as score rings, plus live HR and strap battery at a glance.")
+        .configurationDisplayName("Health")
+        .description("Energia, sforzo e riposo come anelli, più battito in diretta e batteria della fascia.")
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryCircular, .accessoryInline, .accessoryRectangular
