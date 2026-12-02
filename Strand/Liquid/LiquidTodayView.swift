@@ -655,9 +655,10 @@ struct LiquidTodayView: View {
             // #today-layout: the hero + Start-session row moved OUT of the scene into the reorderable
             // section block below. The wordmark's bottom pad (10) + the section VStack's 12 spacing keeps
             // the default hero-under-wordmark gap at the original 22.
-            LiquidWordmark()
-                .padding(.top, 30)
-                .padding(.bottom, 10)
+            // Wordmark hidden in this build to save vertical space.
+            Color.clear.frame(height: 0)
+                .padding(.top, 4)
+                .padding(.bottom, 4)
         }
     }
 
