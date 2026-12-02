@@ -2535,6 +2535,8 @@ private struct LiquidLiveHR: View {
         default: return StrandPalette.recovery000
         }
     }
+    /// Trace colour follows the live number's band; green when there is no live reading.
+    private var traceTint: Color { bigBpm == nil ? StrandPalette.recovery100 : numberTint }
     private var subtitle: String {
         if isLive { return String(localized: "Live · beat by beat") }
         if fallback.count >= 2 { return String(localized: "5-minute average · since midnight") }
@@ -2552,7 +2554,7 @@ private struct LiquidLiveHR: View {
                         .minimumScaleFactor(0.65)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(traceTint)
                         .fixedSize()
                         .accessibilityHidden(true)
                 }
@@ -2587,7 +2589,7 @@ private struct LiquidLiveHR: View {
                     LiquidThread(bpm: series,
                                  segments: isLive ? nil : (fallbackSegments.count == series.count
                                                            ? fallbackSegments : nil),
-                                 tint: tint, height: 92, animated: animated && isLive)
+                                 tint: traceTint, height: 92, animated: animated && isLive)
                 }
                 .frame(height: 92)
                 .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.space2, style: .continuous))
@@ -2658,8 +2660,8 @@ private struct LiquidLiveHR: View {
                     path.move(to: CGPoint(x: x, y: 0))
                     path.addLine(to: CGPoint(x: x, y: geometry.size.height))
                 }
-                .stroke(tint, lineWidth: NoopMetrics.hairlineWidth)
-                Circle().fill(tint).frame(width: 8, height: 8).position(x: x, y: y)
+                .stroke(traceTint, lineWidth: NoopMetrics.hairlineWidth)
+                Circle().fill(traceTint).frame(width: 8, height: 8).position(x: x, y: y)
                 (Text("\(Int(series[index].rounded()))").font(StrandFont.captionNumber)
                     + Text(" bpm").font(StrandFont.caption))
                     .foregroundStyle(StrandPalette.textPrimary)
