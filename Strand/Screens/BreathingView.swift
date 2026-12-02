@@ -219,6 +219,14 @@ private struct BreathingContent: View {
         .sheet(isPresented: $showEdu) {
             breathEduSheet
         }
+        #if os(iOS)
+        .fullScreenCover(isPresented: Binding(
+            get: { running && mode == .breathe },
+            set: { if !$0 && running { stop() } }
+        )) {
+            sessionCover
+        }
+        #endif
         .onChangeCompat(of: mode) { _ in
             // Leaving a mode stops any session it owns so two clocks never run at once.
             if running { stop() }
@@ -248,6 +256,7 @@ private struct BreathingContent: View {
     // MARK: - Breathe mode (the shipped fixed-pace trainer)
 
     @ViewBuilder private var breatheMode: some View {
+        howItWorksCard
         statusRow
         orbCard
         controlRow
@@ -400,6 +409,118 @@ private struct BreathingContent: View {
             .disabled(running)
         }
     }
+
+    // MARK: - Simple explainer + full-screen session (WHOOP-style)
+
+    /// Plain-Italian explainer shown before a session so the haptics and the circle make sense.
+    private var howItWorksCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: "COME FUNZIONA")
+                .font(StrandFont.overline).tracking(1.6)
+                .foregroundStyle(StrandPalette.textSecondary)
+            Text(verbatim: "Segui il cerchio: quando si allarga inspira dal naso, quando si restringe espira piano dalla bocca. La fascia vibra a ogni cambio, così puoi chiudere gli occhi e lasciarti guidare. Premi \"Start session\" per iniziare.")
+                .font(StrandFont.body)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(NoopMetrics.space3)
+        .background(StrandPalette.surfaceRaised.opacity(0.6), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Instruction line in plain Italian for the current phase.
+    private var phaseInstruction: String {
+        if let phaseLabel, !phaseLabel.isEmpty { return phaseLabel }
+        switch phase {
+        case .inhale: return "Inspira lentamente dal naso"
+        case .hold: return "Trattieni il respiro"
+        case .exhale: return "Espira lentamente dalla bocca e svuota i polmoni"
+        case .textOnly: return "Segui il ritmo"
+        }
+    }
+
+    #if os(iOS)
+    /// Full-screen guided session: gradient backdrop, glowing circle that breathes, big instruction, timer, live HR.
+    private var sessionCover: some View {
+        ZStack {
+            LinearGradient(colors: [StrandPalette.surfaceRaised, StrandPalette.surfaceBase],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+            VStack(spacing: 0) {
+                HStack(alignment: .top) {
+                    Button { stop() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 22, weight: .semibold))
+                            .foregroundStyle(Color.white)
+                            .frame(width: 44, height: 44)
+                    }
+                    Spacer()
+                    VStack(spacing: 2) {
+                        Text(verbatim: "RESPIRAZIONE")
+                            .font(StrandFont.overline).tracking(2)
+                            .foregroundStyle(Color.white)
+                        if let target = sessionLength.targetSeconds {
+                            Text(timeString(max(0, target - sessionSeconds)))
+                                .font(StrandFont.number(14)).foregroundStyle(StrandPalette.textTertiary)
+                        } else {
+                            Text(timeString(sessionSeconds))
+                                .font(StrandFont.number(14)).foregroundStyle(StrandPalette.textTertiary)
+                        }
+                    }
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart.fill").foregroundStyle(StrandPalette.recovery100)
+                        Text(model.bpm.map(String.init) ?? "–")
+                            .font(StrandFont.number(16)).foregroundStyle(Color.white)
+                    }
+                    .frame(width: 70, height: 44, alignment: .trailing)
+                }
+                .padding(.horizontal, 16)
+
+                GeometryReader { geo in
+                    let d = min(geo.size.width, geo.size.height) * 0.92
+                    ZStack {
+                        Circle()
+                            .strokeBorder(Color.white.opacity(0.55), style: StrokeStyle(lineWidth: 1.2, dash: [3, 4]))
+                            .frame(width: d, height: d)
+                        Circle()
+                            .strokeBorder(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                            .frame(width: d * 0.42, height: d * 0.42)
+                        let scale = 0.46 + 0.54 * orbProgress
+                        Circle()
+                            .fill(RadialGradient(colors: [Color.clear, StrandPalette.effortColor.opacity(0.35)],
+                                                 center: .center, startRadius: d * 0.12, endRadius: d * 0.46))
+                            .overlay(
+                                Circle().strokeBorder(
+                                    LinearGradient(colors: [StrandPalette.effortColor, StrandPalette.restColor],
+                                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                                    lineWidth: 5)
+                            )
+                            .shadow(color: StrandPalette.effortColor.opacity(0.45), radius: 24)
+                            .frame(width: d * 0.92, height: d * 0.92)
+                            .scaleEffect(scale)
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
+                }
+                .padding(.horizontal, 12)
+
+                HStack(alignment: .top, spacing: 12) {
+                    Circle().strokeBorder(StrandPalette.effortColor, lineWidth: 3)
+                        .frame(width: 14, height: 14).padding(.top, 14)
+                    Text(phaseInstruction)
+                        .font(StrandFont.rounded(30, weight: .medium))
+                        .foregroundStyle(Color.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 48)
+                .frame(minHeight: 150, alignment: .top)
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+    #endif
 
     private var phaseWord: String {
         if let phaseLabel, !phaseLabel.isEmpty {
