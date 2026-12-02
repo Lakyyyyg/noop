@@ -8,7 +8,7 @@ import SwiftUI
 
 public enum NoopVisualStyle {
     // Neutral, low-chroma surfaces sampled from the supplied dark-mode reference.
-    public static let canvas = Color(light: "#F3F4F6", dark: "#1D1E23")
+    public static let canvas = Color(light: "#F3F4F6", dark: "#000000")
     public static let surface = Color(light: "#FFFFFF", dark: "#2A2C34")
     public static let surfaceTop = Color(light: "#FFFFFF", dark: "#30323B")
     public static let surfaceBottom = Color(light: "#F4F5F7", dark: "#282A31")
