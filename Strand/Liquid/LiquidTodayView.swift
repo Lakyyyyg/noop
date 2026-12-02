@@ -2525,6 +2525,16 @@ private struct LiquidLiveHR: View {
         guard let hr = live.heartRate, hr > 0, live.connected else { return nil }
         return hr
     }
+    /// Colour of the live number: green in a typical resting band, amber a little outside it, red when
+    /// clearly high or low. Presentation only; same bands as the Live screen.
+    private var numberTint: Color {
+        guard let hr = bigBpm else { return tint }
+        switch hr {
+        case 50...100: return StrandPalette.recovery100
+        case 40..<50, 101...120: return StrandPalette.recovery055
+        default: return StrandPalette.recovery000
+        }
+    }
     private var subtitle: String {
         if isLive { return String(localized: "Live · beat by beat") }
         if fallback.count >= 2 { return String(localized: "5-minute average · since midnight") }
@@ -2552,7 +2562,7 @@ private struct LiquidLiveHR: View {
                     // Reuses the existing incoming-HR event pulse; no timer or continuous redraw loop.
                     Image(systemName: "heart.fill")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(numberTint)
                         .scaleEffect(beat ? 1.18 : 0.88)
                         .opacity(beat ? 1 : 0.62)
                         .animation(.easeOut(duration: 0.28), value: beat)
@@ -2561,7 +2571,7 @@ private struct LiquidLiveHR: View {
                 if let hr = bigBpm {
                     (Text("\(hr)").font(StrandFont.rounded(22)).monospacedDigit()
                         + Text(" bpm").font(StrandFont.caption))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(numberTint)
                         .contentTransition(.numericText())
                         .animation(.easeOut(duration: 0.25), value: hr)
                 }
