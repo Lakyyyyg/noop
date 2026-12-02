@@ -572,7 +572,7 @@ struct LiquidScoreGauge: View {
     var decimals: Int = 0
     /// Optional caption under the number (nil = Home hero: number only).
     var captionText: String? = nil
-    var numberColor: Color = StrandPalette.textPrimary
+    var numberColor: Color = .white
     var captionColor: Color = StrandPalette.textTertiary
     /// Forwarded to `LiquidVessel` so a gauge inside a link still splashes AND still navigates (#1995).
     var tapPassesThrough: Bool = false
@@ -580,14 +580,21 @@ struct LiquidScoreGauge: View {
     @State private var shown: Double = 0
 
     private var frac: Double? { score.map { max(0, min(1, $0 / maxValue)) } }
-    private var centerFont: Font { StrandFont.rounded(diameter * 26 / Self.homeHeroDiameter) }
+    private var centerFont: Font { StrandFont.rounded(diameter * 28 / Self.homeHeroDiameter, weight: .heavy) }
     private var captionFont: Font { StrandFont.rounded(diameter * 0.085, weight: .medium) }
 
     var body: some View {
         ZStack {
-            LiquidVessel(value: frac, tint: tint, animated: animated,
-                         tapPassesThrough: tapPassesThrough)
+            // Thin premium ring: dark track + bright rounded-cap progress arc.
+            Circle()
+                .stroke(Color.white.opacity(0.10), lineWidth: diameter * 0.055)
                 .frame(width: diameter, height: diameter)
+            Circle()
+                .trim(from: 0, to: CGFloat(max(0, min(1, shown / maxValue))))
+                .stroke(tint, style: StrokeStyle(lineWidth: diameter * 0.055, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .frame(width: diameter, height: diameter)
+                .shadow(color: tint.opacity(0.45), radius: 5)
             VStack(spacing: captionText == nil ? 0 : 1) {
                 Group {
                     if score != nil {

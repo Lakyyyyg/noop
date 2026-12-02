@@ -24,16 +24,16 @@ private func hx(_ hex: UInt32) -> Color {
 /// The ten keyframes mirror the real app's day-cycle scenes (SceneHeroBackground),
 /// as pure gradients rather than painted art.
 let liquidSkyKeys: [LiquidSkyStop] = [
-    .init(h: 0,    top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0.20, warm: 0),
-    .init(h: 5,    top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0.12, warm: 0),
-    .init(h: 6.5,  top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0.06, warm: 0),
-    .init(h: 8.5,  top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0, warm: 0),
-    .init(h: 11,   top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0, warm: 0),
-    .init(h: 14,   top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0, warm: 0),
-    .init(h: 17.5, top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0, warm: 0),
-    .init(h: 19.5, top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0.05, warm: 0),
-    .init(h: 22,   top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0.16, warm: 0),
-    .init(h: 24,   top: hx(0x000000), mid: hx(0x000000), hor: hx(0x000000), stars: 0.20, warm: 0),
+    .init(h: 0,    top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0.20, warm: 0),
+    .init(h: 5,    top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0.12, warm: 0),
+    .init(h: 6.5,  top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0.06, warm: 0),
+    .init(h: 8.5,  top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0, warm: 0),
+    .init(h: 11,   top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0, warm: 0),
+    .init(h: 14,   top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0, warm: 0),
+    .init(h: 17.5, top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0, warm: 0),
+    .init(h: 19.5, top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0.05, warm: 0),
+    .init(h: 22,   top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0.16, warm: 0),
+    .init(h: 24,   top: hx(0x2A2E36), mid: hx(0x15181D), hor: hx(0x000000), stars: 0.20, warm: 0),
 ]
 
 /// Light appearance keeps the same time-of-day movement without beginning from the dark-only
