@@ -259,6 +259,7 @@ private struct BreathingContent: View {
         howItWorksCard
         statusRow
         orbCard
+        explainerCard
         controlRow
         if let line = outcomeLine { outcomeCard(line) }
         readoutRow
@@ -412,6 +413,60 @@ private struct BreathingContent: View {
 
     // MARK: - Simple explainer + full-screen session (WHOOP-style)
 
+    private static func italianStageLabel(_ l: String) -> String {
+        let map = ["Belly in": "Inspira e gonfia la pancia", "Belly out": "Espira e svuota la pancia",
+                   "Inhale left": "Inspira dalla narice sinistra", "Exhale right": "Espira dalla narice destra",
+                   "Inhale right": "Inspira dalla narice destra", "Exhale left": "Espira dalla narice sinistra",
+                   "Force out": "Soffia fuori l'aria con decisione", "Hold empty": "Trattieni a polmoni vuoti",
+                   "Hold full": "Trattieni a polmoni pieni"]
+        return map[l] ?? l
+    }
+
+    /// Plain-Italian "what is it / what is it for" per technique. Wording is deliberately cautious.
+    private static func italianExplainer(_ id: String) -> (what: String, benefit: String)? {
+        switch id {
+        case "relax_4_6": return ("Inspiri per 4 secondi, espiri per 6.", "L'espirazione lunga è un modo semplice per rallentare dopo una giornata agitata o prima di dormire.")
+        case "coherence_5_5": return ("Inspiri 5,5 secondi, espiri 5,5 secondi, senza pause.", "Il ritmo regolare e lento è quello più usato per calmarsi: molti lo usano per rilassarsi e vedere salire la variabilità del battito (HRV). Prima scelta se non sai da dove partire.")
+        case "box_4_4_4_4": return ("Inspiri 4, trattieni 4, espiri 4, trattieni 4: come i lati di un quadrato.", "Aiuta a restare concentrati e lucidi prima di una cosa che ti mette pressione.")
+        case "deep_4_2_6": return ("Inspiri 4, pausa morbida 2, espiri 6.", "Respiro lento e profondo per scaricare la tensione.")
+        case "diaphragmatic_4_2_6": return ("Respiro di pancia: la pancia si gonfia quando inspiri.", "Impari a respirare col diaframma, più lento e rilassato di quello del petto.")
+        case "nadi_shodhana": return ("Respiri alternando le narici, sinistra e destra.", "Tecnica tradizionale di yoga: molti la usano per sentirsi più calmi e presenti.")
+        case "four_seven_eight": return ("Inspiri 4, trattieni 7, espiri 8.", "Molti la provano la sera per addormentarsi più facilmente.")
+        case "coherent_6_6": return ("Inspiri 6 secondi, espiri 6 secondi.", "Simile alla coerenza 5,5, solo un po' più lenta. Buona per rilassarsi.")
+        case "buteyko", "buteyko_reduced": return ("Respiro leggero dal naso, con una piccola pausa.", "Per abituarsi a respirare piano e dal naso. Se senti fame d'aria forte, fermati.")
+        case "ujjayi": return ("Respiro dal naso con un leggero suono in gola, come il mare.", "Dà un ritmo lento e costante, usato nello yoga per restare calmi.")
+        case "qigong": return ("Inspiri lento, pause morbide, espiri lento.", "Respiro dolce di origine orientale, per rilassarsi.")
+        case "soma": return ("2 secondi dentro, 2 fuori, a ritmo costante.", "Ritmo un po' più vivace, per risvegliarsi senza agitarsi.")
+        case "tummo", "wim_hof", "bhastrika", "kapalabhati", "holotropic", "shamanic":
+            return ("Respiro intenso e veloce, con trattenute.", "Serve a darsi energia, non a rilassarsi. Può dare giramenti di testa o formicolii: falla seduto o sdraiato, mai in piedi, in acqua o alla guida, e lascia stare se hai problemi di cuore o di salute senza prima sentire il medico.")
+        case "presence_regular", "presence_mid", "presence_punching": return ("Respiri a ritmo costante, più veloce o più lento a seconda dello schema.", "Per restare presenti e svegli durante la giornata.")
+        default: return nil
+        }
+    }
+
+    /// "A cosa serve" card for the selected technique.
+    private var explainerText: (what: String, benefit: String)? {
+        if case .catalog(let id) = pace { return Self.italianExplainer(id) }
+        return ("Il tuo ritmo personale, trovato dalla funzione Risonanza.", "È il ritmo a cui il tuo battito risponde meglio: ottimo per rilassarti.")
+    }
+
+    @ViewBuilder private var explainerCard: some View {
+        if let t = explainerText {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: "COME SI FA").font(StrandFont.overline).tracking(1.6)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                Text(verbatim: t.what).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                Text(verbatim: "A COSA SERVE").font(StrandFont.overline).tracking(1.6)
+                    .foregroundStyle(StrandPalette.textSecondary).padding(.top, 4)
+                Text(verbatim: t.benefit).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(NoopMetrics.space3)
+            .background(StrandPalette.surfaceRaised.opacity(0.6), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
     /// Plain-Italian explainer shown before a session so the haptics and the circle make sense.
     private var howItWorksCard: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -430,7 +485,7 @@ private struct BreathingContent: View {
 
     /// Instruction line in plain Italian for the current phase.
     private var phaseInstruction: String {
-        if let phaseLabel, !phaseLabel.isEmpty { return phaseLabel }
+        if let phaseLabel, !phaseLabel.isEmpty { return Self.italianStageLabel(phaseLabel) }
         switch phase {
         case .inhale: return "Inspira lentamente dal naso"
         case .hold: return "Trattieni il respiro"
