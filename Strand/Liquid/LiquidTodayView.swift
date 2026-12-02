@@ -2509,6 +2509,7 @@ private struct LiquidLiveHR: View {
     var animated: Bool
 
     @EnvironmentObject private var live: LiveState
+    @EnvironmentObject private var profile: ProfileStore
     @State private var samples: [Double] = []
     @State private var beat = false
     @State private var scrubX: CGFloat?
@@ -2530,11 +2531,7 @@ private struct LiquidLiveHR: View {
     /// clearly high or low. Presentation only; same bands as the Live screen.
     private var numberTint: Color {
         guard let hr = bigBpm else { return tint }
-        switch hr {
-        case 50...100: return StrandPalette.recovery100
-        case 40..<50, 101...120: return StrandPalette.recovery055
-        default: return StrandPalette.recovery000
-        }
+        return LiveHeartReadout.rangeColor(hr, hrMax: profile.hrMax)
     }
     /// Trace colour follows the live number's band; green when there is no live reading.
     private var traceTint: Color { bigBpm == nil ? StrandPalette.recovery100 : numberTint }

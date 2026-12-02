@@ -863,7 +863,7 @@ private struct LiveHeaderStats: View {
 /// count-up numeral over it, the zone label, and the trust caption. Owns LiveState so the ~1 Hz HR notify
 /// re-renders only this leaf. The vessel replaces the old flat pulse-ring, the count-up number replaces
 /// the CountUpText numeral.
-private struct LiveHeartReadout: View {
+struct LiveHeartReadout: View {
     /// Resolved by the parent (#2075); this leaf does not re-derive it.
     let activeIsWhoop: Bool
     /// Resolved by the parent (#2305), same reason.
@@ -885,25 +885,27 @@ private struct LiveHeartReadout: View {
     /// The focal vessel / numeral colour: the live HR-zone hue when streaming, the Effort world otherwise.
     private var hrTint: Color {
         guard let bpm = displayHR else { return StrandPalette.textTertiary }
-        return Self.rangeColor(bpm)
+        return Self.rangeColor(bpm, hrMax: hrMax)
     }
 
-    /// Plain-language range for the live numeral: green in a typical resting band, amber a little
-    /// outside it, red when clearly high or low. Presentation only; it is not a medical judgement.
-    private static func rangeColor(_ bpm: Int) -> Color {
-        switch bpm {
-        case 50...100: return StrandPalette.recovery100
-        case 40..<50, 101...120: return StrandPalette.recovery055
-        default: return StrandPalette.recovery000
-        }
+    /// Colour of the live numeral by intensity (share of max HR), so exercise is not shown as "too high":
+    /// green up to 70% of max, amber 70–85%, red from 85%; below 50 bpm amber, below 40 red.
+    /// Presentation only; it is not a medical judgement.
+    static func rangeColor(_ bpm: Int, hrMax: Int) -> Color {
+        if bpm < 40 { return StrandPalette.recovery000 }
+        if bpm < 50 { return StrandPalette.recovery055 }
+        let frac = Double(bpm) / Double(max(1, hrMax))
+        if frac < 0.70 { return StrandPalette.recovery100 }
+        if frac < 0.85 { return StrandPalette.recovery055 }
+        return StrandPalette.recovery000
     }
 
-    private static func rangeLabel(_ bpm: Int) -> String {
-        switch bpm {
-        case 50...100: return String(localized: "NELLA NORMA")
-        case ..<50: return String(localized: "BASSO")
-        default: return String(localized: "ALTO")
-        }
+    private static func rangeLabel(_ bpm: Int, hrMax: Int) -> String {
+        if bpm < 50 { return String(localized: "BASSO") }
+        let frac = Double(bpm) / Double(max(1, hrMax))
+        if frac < 0.70 { return String(localized: "NELLA NORMA") }
+        if frac < 0.85 { return String(localized: "SFORZO") }
+        return String(localized: "ALTO")
     }
 
     /// The vessel fill: HR as a fraction of the profile's max HR (nil = empty, no data yet).
@@ -941,7 +943,7 @@ private struct LiveHeartReadout: View {
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                     if let bpm = displayHR {
-                        Text(Self.rangeLabel(bpm))
+                        Text(Self.rangeLabel(bpm, hrMax: hrMax))
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(tint)
